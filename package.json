@@ -1,0 +1,22 @@
+{
+  "name": "finance-data-porcessing-and-access-control-dashboard",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "Divyansh Parashar",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node -r dotenv/config src/index.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.8.1",
+    "prisma": "^6.19.3"
+  }
+}
