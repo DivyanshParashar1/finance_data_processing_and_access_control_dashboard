@@ -26,10 +26,17 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
 			throw new apiError(401, 'Invalid Access Token');
 		}
 
+		if (!user.isActive) {
+			throw new apiError(403, 'Your account is inactive');
+		}
+
 		req.user = user;
 		next();
 	} catch (error) {
-		throw new apiError(401, error?.message || 'Invalid access token');
+		throw new apiError(
+			error?.statusCode || 401,
+			error?.message || 'Invalid access token',
+		);
 	}
 });
 

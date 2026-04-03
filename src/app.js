@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import authRouter from './routes/auth.route.js';
+import apiError from './utils/apiError.util.js';
 
 const app = express();
 
@@ -15,5 +17,21 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static('public'));
+
+app.use('/api/v1/auth', authRouter);
+
+app.use((req, res, next) => {
+	next(new apiError(404, 'Route not found'));
+});
+
+app.use((err, req, res, next) => {
+	const statusCode = err.statusCode || 500;
+
+	res.status(statusCode).json({
+		success: false,
+		message: err.message || 'Internal server error',
+		errors: err.errors || [],
+	});
+});
 
 export default app;
