@@ -83,6 +83,7 @@ const getAllRecords = asyncHandler(async (req, res) => {
 	const { type, categoryId, startDate, endDate } = req.query;
 	const rawPage = req.query.page;
 	const rawLimit = req.query.limit;
+	const search = req.query.search?.trim();
 	const where = {};
 	const page = rawPage === undefined ? 1 : Number(rawPage);
 	const limit = rawLimit === undefined ? 10 : Number(rawLimit);
@@ -105,6 +106,13 @@ const getAllRecords = asyncHandler(async (req, res) => {
 
 	if (categoryId) {
 		where.categoryId = categoryId;
+	}
+
+	if (search) {
+		where.description = {
+			contains: search,
+			mode: 'insensitive',
+		};
 	}
 
 	if (startDate || endDate) {

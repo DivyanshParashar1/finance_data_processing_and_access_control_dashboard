@@ -66,8 +66,10 @@ const createUser = asyncHandler(async (req, res) => {
 const getAllUsers = asyncHandler(async (req, res) => {
 	const rawPage = req.query.page;
 	const rawLimit = req.query.limit;
+	const search = req.query.search?.trim();
 	const page = rawPage === undefined ? 1 : Number(rawPage);
 	const limit = rawLimit === undefined ? 10 : Number(rawLimit);
+	const where = {};
 
 	if (!Number.isInteger(page) || page <= 0) {
 		throw new apiError(400, 'Page must be a positive integer');
@@ -77,10 +79,30 @@ const getAllUsers = asyncHandler(async (req, res) => {
 		throw new apiError(400, 'Limit must be a positive integer');
 	}
 
+	if (search) {
+		where.OR = [
+			{
+				name: {
+					contains: search,
+					mode: 'insensitive',
+				},
+			},
+			{
+				email: {
+					contains: search,
+					mode: 'insensitive',
+				},
+			},
+		];
+	}
+
 	const skip = (page - 1) * limit;
 
-	const totalUsers = await prisma.user.count();
+	const totalUsers = await prisma.user.count({
+		where,
+	});
 	const allUsers = await prisma.user.findMany({
+		where,
 		skip,
 		take: limit,
 		orderBy: {

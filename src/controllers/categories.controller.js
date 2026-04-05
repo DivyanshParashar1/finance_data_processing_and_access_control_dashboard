@@ -56,6 +56,7 @@ const getAllCategories = asyncHandler(async (req, res) => {
 	const { type } = req.query;
 	const rawPage = req.query.page;
 	const rawLimit = req.query.limit;
+	const search = req.query.search?.trim();
 	const where = {};
 	const page = rawPage === undefined ? 1 : Number(rawPage);
 	const limit = rawLimit === undefined ? 10 : Number(rawLimit);
@@ -74,6 +75,13 @@ const getAllCategories = asyncHandler(async (req, res) => {
 		}
 
 		where.type = type;
+	}
+
+	if (search) {
+		where.name = {
+			contains: search,
+			mode: 'insensitive',
+		};
 	}
 
 	const skip = (page - 1) * limit;
