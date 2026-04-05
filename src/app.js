@@ -5,6 +5,7 @@ import authRouter from './routes/auth.route.js';
 import usersRouter from './routes/users.route.js';
 import recordRouter from './routes/records.route.js';
 import dashboardRouter from './routes/dashboard.route.js';
+import categoryRouter from './routes/categories.route.js';
 import apiError from './utils/apiError.util.js';
 
 const app = express();
@@ -25,6 +26,7 @@ app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/users', usersRouter);
 app.use('/api/v1/records', recordRouter);
 app.use('/api/v1/dashboard', dashboardRouter);
+app.use('/api/v1/categories', categoryRouter);
 
 app.use((req, res, next) => {
 	next(new apiError(404, 'Route not found'));
