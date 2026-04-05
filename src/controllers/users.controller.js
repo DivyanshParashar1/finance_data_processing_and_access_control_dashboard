@@ -121,6 +121,17 @@ const updateUser = asyncHandler(async (req, res) => {
 		throw new apiError(400, 'At least one field is required');
 	}
 
+	const existingUserById = await prisma.user.findUnique({
+		where: { id },
+		select: {
+			id: true,
+		},
+	});
+
+	if (!existingUserById) {
+		throw new apiError(404, 'User not found');
+	}
+
 	const updateData = {};
 
 	if (name) {
@@ -177,6 +188,17 @@ const updateUserStatus = asyncHandler(async (req, res) => {
 		throw new apiError(400, 'isActive must be a boolean value');
 	}
 
+	const existingUser = await prisma.user.findUnique({
+		where: { id },
+		select: {
+			id: true,
+		},
+	});
+
+	if (!existingUser) {
+		throw new apiError(404, 'User not found');
+	}
+
 	const updatedUser = await prisma.user.update({
 		where: { id },
 		data: { isActive },
@@ -216,6 +238,17 @@ const updateUserRole = asyncHandler(async (req, res) => {
 
 	if (role !== 'ADMIN' && role !== 'VIEWER' && role !== 'ANALYST') {
 		throw new apiError(400, 'Enter the correct user role');
+	}
+
+	const existingUser = await prisma.user.findUnique({
+		where: { id },
+		select: {
+			id: true,
+		},
+	});
+
+	if (!existingUser) {
+		throw new apiError(404, 'User not found');
 	}
 
 	const updatedUser = await prisma.user.update({

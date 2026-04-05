@@ -21,7 +21,6 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
 
 	const financialSummary = await prisma.financialRecord.groupBy({
 		by: ['type'],
-		where: { userId: user.id },
 		_sum: {
 			amount: true,
 		},
@@ -66,7 +65,6 @@ const getCategoryBreakdown = asyncHandler(async (req, res) => {
 
 	const categoryWiseSummary = await prisma.financialRecord.groupBy({
 		by: ['categoryId', 'type'],
-		where: { userId: user.id },
 		_sum: { amount: true },
 	});
 
@@ -109,13 +107,14 @@ const getCategoryBreakdown = asyncHandler(async (req, res) => {
 });
 const getRecentActivity = asyncHandler(async (req, res) => {
 	const userId = req.user.id;
-	const limit = Number(req.query.limit) || 5;
+	const rawLimit = req.query.limit;
+	const limit = rawLimit === undefined ? 5 : Number(rawLimit);
 
 	if (!userId) {
 		throw new apiError(401, 'Unauthorised access');
 	}
 
-	if (limit <= 0) {
+	if (!Number.isInteger(limit) || limit <= 0) {
 		throw new apiError(400, 'Limit must be a positive number');
 	}
 
@@ -128,7 +127,6 @@ const getRecentActivity = asyncHandler(async (req, res) => {
 	}
 
 	const recentActivity = await prisma.financialRecord.findMany({
-		where: { userId: user.id },
 		orderBy: {
 			date: 'desc',
 		},
@@ -177,7 +175,6 @@ const getTrends = asyncHandler(async (req, res) => {
 	}
 
 	const records = await prisma.financialRecord.findMany({
-		where: { userId: user.id },
 		orderBy: {
 			date: 'asc',
 		},
