@@ -2,6 +2,9 @@ import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { hashPassword } from '../src/utils/hashPassword.util.js';
 
+////// "npx prisma db seed" to run this file, and load the first admin //////
+///// change the credentials in the .env file first ///////
+
 const prisma = new PrismaClient();
 
 const seedAdmin = async () => {
