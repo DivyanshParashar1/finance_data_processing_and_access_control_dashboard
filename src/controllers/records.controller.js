@@ -81,7 +81,19 @@ const createRecord = asyncHandler(async (req, res) => {
 
 const getAllRecords = asyncHandler(async (req, res) => {
 	const { type, categoryId, startDate, endDate } = req.query;
+	const rawPage = req.query.page;
+	const rawLimit = req.query.limit;
 	const where = {};
+	const page = rawPage === undefined ? 1 : Number(rawPage);
+	const limit = rawLimit === undefined ? 10 : Number(rawLimit);
+
+	if (!Number.isInteger(page) || page <= 0) {
+		throw new apiError(400, 'Page must be a positive integer');
+	}
+
+	if (!Number.isInteger(limit) || limit <= 0) {
+		throw new apiError(400, 'Limit must be a positive integer');
+	}
 
 	if (type) {
 		if (type !== 'INCOME' && type !== 'EXPENSE') {
@@ -119,8 +131,15 @@ const getAllRecords = asyncHandler(async (req, res) => {
 		}
 	}
 
+	const skip = (page - 1) * limit;
+	const totalRecords = await prisma.financialRecord.count({
+		where,
+	});
+
 	const allRecords = await prisma.financialRecord.findMany({
 		where,
+		skip,
+		take: limit,
 		orderBy: {
 			date: 'desc',
 		},
@@ -150,9 +169,22 @@ const getAllRecords = asyncHandler(async (req, res) => {
 		},
 	});
 
+	const totalPages = Math.ceil(totalRecords / limit);
+	const data = {
+		records: allRecords,
+		pagination: {
+			page,
+			limit,
+			totalRecords,
+			totalPages,
+			hasNextPage: page < totalPages,
+			hasPreviousPage: page > 1,
+		},
+	};
+
 	return res
 		.status(200)
-		.json(new apiResponse(allRecords, 'Records fetched successfully', 200));
+		.json(new apiResponse(data, 'Records fetched successfully', 200));
 });
 
 const getRecordById = asyncHandler(async (req, res) => {

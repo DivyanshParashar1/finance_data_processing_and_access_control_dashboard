@@ -54,7 +54,19 @@ const createCategory = asyncHandler(async (req, res) => {
 
 const getAllCategories = asyncHandler(async (req, res) => {
 	const { type } = req.query;
+	const rawPage = req.query.page;
+	const rawLimit = req.query.limit;
 	const where = {};
+	const page = rawPage === undefined ? 1 : Number(rawPage);
+	const limit = rawLimit === undefined ? 10 : Number(rawLimit);
+
+	if (!Number.isInteger(page) || page <= 0) {
+		throw new apiError(400, 'Page must be a positive integer');
+	}
+
+	if (!Number.isInteger(limit) || limit <= 0) {
+		throw new apiError(400, 'Limit must be a positive integer');
+	}
 
 	if (type) {
 		if (type !== 'INCOME' && type !== 'EXPENSE') {
@@ -64,8 +76,15 @@ const getAllCategories = asyncHandler(async (req, res) => {
 		where.type = type;
 	}
 
+	const skip = (page - 1) * limit;
+	const totalCategories = await prisma.category.count({
+		where,
+	});
+
 	const allCategories = await prisma.category.findMany({
 		where,
+		skip,
+		take: limit,
 		orderBy: {
 			name: 'asc',
 		},
@@ -78,11 +97,22 @@ const getAllCategories = asyncHandler(async (req, res) => {
 		},
 	});
 
+	const totalPages = Math.ceil(totalCategories / limit);
+	const data = {
+		categories: allCategories,
+		pagination: {
+			page,
+			limit,
+			totalRecords: totalCategories,
+			totalPages,
+			hasNextPage: page < totalPages,
+			hasPreviousPage: page > 1,
+		},
+	};
+
 	return res
 		.status(200)
-		.json(
-			new apiResponse(allCategories, 'Categories fetched successfully', 200),
-		);
+		.json(new apiResponse(data, 'Categories fetched successfully', 200));
 });
 
 const getCategoryById = asyncHandler(async (req, res) => {

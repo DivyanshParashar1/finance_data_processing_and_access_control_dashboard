@@ -64,7 +64,28 @@ const createUser = asyncHandler(async (req, res) => {
 });
 
 const getAllUsers = asyncHandler(async (req, res) => {
+	const rawPage = req.query.page;
+	const rawLimit = req.query.limit;
+	const page = rawPage === undefined ? 1 : Number(rawPage);
+	const limit = rawLimit === undefined ? 10 : Number(rawLimit);
+
+	if (!Number.isInteger(page) || page <= 0) {
+		throw new apiError(400, 'Page must be a positive integer');
+	}
+
+	if (!Number.isInteger(limit) || limit <= 0) {
+		throw new apiError(400, 'Limit must be a positive integer');
+	}
+
+	const skip = (page - 1) * limit;
+
+	const totalUsers = await prisma.user.count();
 	const allUsers = await prisma.user.findMany({
+		skip,
+		take: limit,
+		orderBy: {
+			createdAt: 'desc',
+		},
 		select: {
 			id: true,
 			name: true,
@@ -75,9 +96,22 @@ const getAllUsers = asyncHandler(async (req, res) => {
 		},
 	});
 
+	const totalPages = Math.ceil(totalUsers / limit);
+	const data = {
+		users: allUsers,
+		pagination: {
+			page,
+			limit,
+			totalRecords: totalUsers,
+			totalPages,
+			hasNextPage: page < totalPages,
+			hasPreviousPage: page > 1,
+		},
+	};
+
 	return res
 		.status(200)
-		.json(new apiResponse(allUsers, 'Users fetched successfully', 200));
+		.json(new apiResponse(data, 'Users fetched successfully', 200));
 });
 
 const getUserById = asyncHandler(async (req, res) => {
