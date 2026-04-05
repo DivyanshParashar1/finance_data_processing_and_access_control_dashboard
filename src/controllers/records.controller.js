@@ -7,7 +7,7 @@ const createRecord = asyncHandler(async (req, res) => {
 	const { amount, type, description, date, categoryId } = req.body;
 	const userId = req.user.id;
 
-	if (!amount) {
+	if (amount === undefined) {
 		throw new apiError(400, 'Amount is required');
 	}
 	if (typeof amount !== 'number' || amount <= 0) {
@@ -104,7 +104,7 @@ const getAllRecords = asyncHandler(async (req, res) => {
 			if (Number.isNaN(parsedStartDate.getTime())) {
 				throw new apiError(400, 'Please enter correct start date');
 			}
-
+			// gte = greater than or equal to
 			where.date.gte = parsedStartDate;
 		}
 
@@ -114,7 +114,7 @@ const getAllRecords = asyncHandler(async (req, res) => {
 			if (Number.isNaN(parsedEndDate.getTime())) {
 				throw new apiError(400, 'Please enter correct end date');
 			}
-
+			// lte = lesser than or equal to
 			where.date.lte = parsedEndDate;
 		}
 	}
@@ -145,7 +145,6 @@ const getAllRecords = asyncHandler(async (req, res) => {
 				select: {
 					id: true,
 					name: true,
-					email: true,
 				},
 			},
 		},
@@ -158,7 +157,6 @@ const getAllRecords = asyncHandler(async (req, res) => {
 
 const getRecordById = asyncHandler(async (req, res) => {
 	const { id } = req.params;
-
 	if (!id) {
 		throw new apiError(400, 'Record id is required');
 	}
@@ -186,7 +184,6 @@ const getRecordById = asyncHandler(async (req, res) => {
 				select: {
 					id: true,
 					name: true,
-					email: true,
 				},
 			},
 		},
@@ -321,7 +318,6 @@ const updateRecord = asyncHandler(async (req, res) => {
 				select: {
 					id: true,
 					name: true,
-					email: true,
 				},
 			},
 		},
@@ -341,13 +337,20 @@ const deleteRecord = asyncHandler(async (req, res) => {
 		throw new apiError(400, 'Record id is required');
 	}
 
-	const deletedRecord = await prisma.financialRecord.delete({
+	const existingRecord = await prisma.financialRecord.findUnique({
 		where: { id },
+		select: {
+			id: true,
+		},
 	});
 
-	if (!deletedRecord) {
+	if (!existingRecord) {
 		throw new apiError(404, 'Record not found');
 	}
+
+	await prisma.financialRecord.delete({
+		where: { id },
+	});
 
 	return res
 		.status(200)
